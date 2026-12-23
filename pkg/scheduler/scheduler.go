@@ -121,6 +121,28 @@ func NewScheduler(
 	return scheduler, nil
 }
 
+// NewSchedulerWithCache builds a Scheduler around an existing cache, for example one whose
+// informers are backed by fake clientsets.
+func NewSchedulerWithCache(
+	schedulerCache schedcache.Cache,
+	schedulerConf *conf.SchedulerConfiguration,
+	schedulerParams *conf.SchedulerParams,
+	mux *http.ServeMux,
+) *Scheduler {
+	return &Scheduler{
+		config:          schedulerConf,
+		schedulerParams: schedulerParams,
+		cache:           schedulerCache,
+		schedulePeriod:  schedulerParams.SchedulePeriod,
+		mux:             mux,
+	}
+}
+
+// RunOnce runs a single scheduling cycle. The cache must already be running and synced.
+func (s *Scheduler) RunOnce() {
+	s.runOnce()
+}
+
 func getEvictionActionNames(actions []framework.Action) []string {
 	actionNames := make([]string, 0, len(actions))
 	for _, action := range actions {
